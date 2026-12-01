@@ -502,7 +502,7 @@
       return line.trim()
         .replace(/^(?:>\s*)+/, '')
         .replace(/^#{1,6}\s+/, '')
-        .replace(/^(?:[-*•]\s+|\d+[.)、]\s*)/, '')
+        .replace(/^(?:[-*+]\s+|[•●▪◦‣・･]\s*|[0-9０-９]+[.)、．）]\s*)/, '')
         .replace(/\*\*([^*]+)\*\*|__([^_]+)__|\x60([^\x60]+)\x60/g, (_, bold, underline, code) => bold ?? underline ?? code)
         .trim();
     }
@@ -562,7 +562,10 @@
         }
         if (/^(?:\x60{3,}|~{3,})/.test(line)) continue;
         if (!line) {
-          if (activeField && draft[activeField.key]) activeField = undefined;
+          // A copied list can put blank lines between rows. Only a heading
+          // or an explicit card separator ends a vocabulary or grammar list.
+          if (activeField && draft[activeField.key]
+            && activeField.key !== 'words' && activeField.key !== 'grammar') activeField = undefined;
           continue;
         }
         const pendingField = activeField && !draft[activeField.key] ? activeField : undefined;
